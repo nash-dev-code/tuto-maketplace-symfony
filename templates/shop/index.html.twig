@@ -1,0 +1,114 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mes boutiques{% endblock %}
+{% block body %}
+
+<main class="main">
+    <nav aria-label="breadcrumb" class="breadcrumb-nav border-0 mb-0">
+        <div class="container">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_home') }}">Accueil</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Mes boutiques</li>
+            </ol>
+        </div>
+    </nav>
+
+    <div class="page-content pt-8 pb-10">
+        <div class="container">
+
+            {# Flash messages #}
+            {% for message in app.flashes('success') %}
+                <div class="alert alert-success mb-4" role="alert">{{ message }}</div>
+            {% endfor %}
+
+            <div class="row">
+
+                {# Colonne gauche : formulaire création #}
+                <div class="col-lg-4 mb-6">
+                    <div class="form-box" style="padding: 3rem 3rem;">
+
+                        <h4 class="title title-sm mb-3">Créer une boutique</h4>
+
+                        {{ form_start(createForm) }}
+
+                        <div class="form-group">
+                            {{ form_label(createForm.name, 'Nom de la boutique *') }}
+                            {{ form_widget(createForm.name, {
+                                'attr': { 'class': 'form-control', 'placeholder': 'Ex: Ma boutique' }
+                            }) }}
+                            {{ form_errors(createForm.name) }}
+                        </div>
+
+                        <button type="submit" class="btn btn-outline-primary-2 btn-block">
+                            <span>CRÉER</span>
+                            <i class="icon-long-arrow-right"></i>
+                        </button>
+
+                        {{ form_end(createForm) }}
+
+                    </div>
+                </div>
+
+                {# Colonne droite : liste des boutiques #}
+                <div class="col-lg-8">
+
+                    {% if shops is empty %}
+                        <div class="text-center pt-6" style="color: #aaa;">
+                            <i class="icon-shopping-bag" style="font-size: 5rem; display: block; margin-bottom: 1.5rem;"></i>
+                            <p style="font-size: 1.4rem; font-weight: 300;">Vous n'avez pas encore de boutique.</p>
+                        </div>
+                    {% else %}
+                        <div class="row">
+                            {% for shop in shops %}
+                            <div class="col-md-6 mb-4">
+                                <div class="card" style="border: .1rem solid #ebebeb; padding: 2.5rem 2.5rem 2rem;">
+
+                                    {# Nom de la boutique #}
+                                    <h5 style="font-size: 1.6rem; font-weight: 500; color: #333; margin-bottom: .5rem;">
+                                        <i class="icon-shopping-bag" style="color: #c96; margin-right: .8rem;"></i>
+                                        {{ shop.name }}
+                                    </h5>
+
+                                    <hr style="border-color: #ebebeb; margin: 1.5rem 0;">
+
+                                    {# Formulaire modification #}
+                                    {{ form_start(editForms[shop.id]) }}
+
+                                    <div class="form-group mb-2">
+                                        {{ form_widget(editForms[shop.id].name, {
+                                            'attr': { 'class': 'form-control', 'placeholder': 'Nouveau nom' }
+                                        }) }}
+                                        {{ form_errors(editForms[shop.id].name) }}
+                                    </div>
+
+                                    <div class="d-flex align-items-center" style="gap: 1rem;">
+                                        <button type="submit" class="btn btn-outline-primary-2 btn-sm" style="min-width: 0; padding: .65rem 1.5rem; font-size: 1.2rem;">
+                                            <span>MODIFIER</span>
+                                            <i class="icon-edit"></i>
+                                        </button>
+                                    </div>
+
+                                    {{ form_end(editForms[shop.id]) }}
+
+                                    {# Formulaire suppression #}
+                                    <form action="{{ path('app_shop_delete', { id: shop.id }) }}" method="post" class="mt-2"
+                                          onsubmit="return confirm('Supprimer cette boutique ?');">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ shop.id) }}">
+                                        <button type="submit" class="btn btn-link" style="color: #ccc; font-size: 1.2rem; padding: 0; min-width: 0;">
+                                            <i class="icon-times mr-1"></i> Supprimer
+                                        </button>
+                                    </form>
+
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</main>
+
+{% endblock %}

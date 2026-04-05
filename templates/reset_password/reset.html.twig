@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+{% block title %}Réinitialiser le mot de passe{% endblock %}
+{% block body %}
+
+<div class="page-content bg-light d-flex align-items-center justify-content-center" style="min-height: 100vh;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-5">
+
+                <div class="form-box text-center" style="padding: 5rem 4rem;">
+
+                    <div class="icon-box-icon mb-2" style="font-size: 3.6rem; color: #c96;">
+                        <i class="icon-unlock"></i>
+                    </div>
+
+                    <h2 class="title title-sm mb-1">Nouveau mot de passe</h2>
+
+                    <p class="mb-4" style="font-size: 1.3rem; color: #aaa; font-weight: 300; line-height: 1.86;">
+                        Choisissez un mot de passe fort pour sécuriser votre compte.
+                    </p>
+
+                    {{ form_start(resetForm, {'attr': {'novalidate': 'novalidate'}}) }}
+
+                    <div class="form-group mb-2">
+                        {{ form_label(resetForm.plainPassword, 'Nouveau mot de passe', {'label_attr': {'class': 'sr-only'}}) }}
+                        {{ form_widget(resetForm.plainPassword, {
+                            'attr': {
+                                'class': 'form-control',
+                                'placeholder': 'Nouveau mot de passe'
+                            }
+                        }) }}
+                        {{ form_errors(resetForm.plainPassword) }}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">
+                        Réinitialiser le mot de passe
+                    </button>
+
+                    {{ form_end(resetForm) }}
+
+                    <hr class="mt-4">
+
+                    <a href="{{ path('app_login') }}" class="btn-link d-inline-flex align-items-center" style="gap: 6px;">
+                        <i class="icon-long-arrow-left" style="font-size: 1.5rem;"></i>
+                        Retour à la connexion
+                    </a>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends 'base.html.twig' %}
+{% block title %}Catégories{% endblock %}
+{% block body %}
+
+<main class="main">
+    <nav aria-label="breadcrumb" class="breadcrumb-nav border-0 mb-0">
+        <div class="container">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_home') }}">Accueil</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Catégories</li>
+            </ol>
+        </div>
+    </nav>
+
+    <div class="page-content pt-8 pb-10">
+        <div class="container">
+
+            {% for message in app.flashes('success') %}
+                <div class="alert alert-success mb-4 flash-message" role="alert">{{ message }}</div>
+            {% endfor %}
+
+            <div class="row">
+
+                {# Colonne gauche : formulaires création #}
+                <div class="col-lg-4 mb-6">
+
+                    {# Créer catégorie #}
+                    <div class="form-box mb-4" style="padding: 3rem;">
+                        <h4 class="title title-sm mb-3">Nouvelle catégorie</h4>
+
+                        {{ form_start(createCatForm) }}
+                        <div class="form-group">
+                            {{ form_label(createCatForm.name) }}
+                            {{ form_widget(createCatForm.name, {'attr': {'class': 'form-control', 'placeholder': 'Nom de la catégorie'}}) }}
+                            {{ form_errors(createCatForm.name) }}
+                        </div>
+                        <button type="submit" class="btn btn-outline-primary-2 btn-block">
+                            <span>CRÉER</span>
+                            <i class="icon-long-arrow-right"></i>
+                        </button>
+                        {{ form_end(createCatForm) }}
+                    </div>
+
+                    {# Créer sous-catégorie #}
+                    <div class="form-box" style="padding: 3rem;">
+                        <h4 class="title title-sm mb-3">Nouvelle sous-catégorie</h4>
+
+                        {{ form_start(createSubForm) }}
+                        <div class="form-group">
+                            {{ form_label(createSubForm.name) }}
+                            {{ form_widget(createSubForm.name, {'attr': {'class': 'form-control', 'placeholder': 'Nom de la sous-catégorie'}}) }}
+                            {{ form_errors(createSubForm.name) }}
+                        </div>
+                        <div class="form-group">
+                            {{ form_label(createSubForm.category) }}
+                            {{ form_widget(createSubForm.category, {'attr': {'class': 'form-control'}}) }}
+                            {{ form_errors(createSubForm.category) }}
+                        </div>
+                        <button type="submit" class="btn btn-outline-primary-2 btn-block">
+                            <span>CRÉER</span>
+                            <i class="icon-long-arrow-right"></i>
+                        </button>
+                        {{ form_end(createSubForm) }}
+                    </div>
+
+                </div>
+
+                {# Colonne droite : liste #}
+                <div class="col-lg-8">
+
+                    {% if categories is empty %}
+                        <div class="text-center pt-6" style="color: #aaa;">
+                            <i class="icon-list" style="font-size: 5rem; display: block; margin-bottom: 1.5rem;"></i>
+                            <p style="font-size: 1.4rem; font-weight: 300;">Aucune catégorie pour le moment.</p>
+                        </div>
+                    {% else %}
+                        {% for category in categories %}
+                        <div class="card mb-4" style="border: .1rem solid #ebebeb; padding: 2.5rem;">
+
+                            {# Header catégorie #}
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <h5 style="font-size: 1.6rem; font-weight: 500; color: #333; margin: 0;">
+                                    <i class="icon-list" style="color: #c96; margin-right: .8rem;"></i>
+                                    {{ category.name }}
+                                </h5>
+                            </div>
+
+                            {# Form edit catégorie #}
+                            {{ form_start(editCatForms[category.id]) }}
+                            <div class="input-group mb-2">
+                                {{ form_widget(editCatForms[category.id].name, {'attr': {'class': 'form-control', 'placeholder': 'Renommer'}}) }}
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-outline-primary-2" style="min-width: 0; padding: .85rem 1.5rem;">
+                                        <i class="icon-edit"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            {{ form_end(editCatForms[category.id]) }}
+
+                            {# Delete catégorie #}
+                            <form action="{{ path('app_category_delete', {id: category.id}) }}" method="post"
+                                  onsubmit="return confirm('Supprimer cette catégorie et toutes ses sous-catégories ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete_cat' ~ category.id) }}">
+                                <button type="submit" class="btn btn-link" style="color: #ccc; font-size: 1.2rem; padding: 0; min-width: 0;">
+                                    <i class="icon-times mr-1"></i> Supprimer la catégorie
+                                </button>
+                            </form>
+
+                            {# Sous-catégories #}
+                            {% if category.subCategories is not empty %}
+                                <hr style="border-color: #ebebeb; margin: 1.5rem 0 1rem;">
+                                <p style="font-size: 1.2rem; color: #aaa; font-weight: 300; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: .05em;">Sous-catégories</p>
+
+                                {% for sub in category.subCategories %}
+                                <div class="mb-2" style="padding-left: 1.5rem; border-left: 2px solid #f0f0f0;">
+
+                                    {# Form edit sous-catégorie #}
+                                    {{ form_start(editSubForms[sub.id]) }}
+                                    <div class="input-group mb-1">
+                                        {{ form_widget(editSubForms[sub.id].name, {'attr': {'class': 'form-control', 'placeholder': 'Renommer'}}) }}
+                                        {{ form_widget(editSubForms[sub.id].category, {'attr': {'class': 'form-control'}}) }}
+                                        <div class="input-group-append">
+                                            <button type="submit" class="btn btn-outline-primary-2" style="min-width: 0; padding: .85rem 1.5rem;">
+                                                <i class="icon-edit"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    {{ form_end(editSubForms[sub.id]) }}
+
+                                    {# Delete sous-catégorie #}
+                                    <form action="{{ path('app_subcategory_delete', {id: sub.id}) }}" method="post"
+                                          onsubmit="return confirm('Supprimer cette sous-catégorie ?');">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete_sub' ~ sub.id) }}">
+                                        <button type="submit" class="btn btn-link" style="color: #ccc; font-size: 1.2rem; padding: 0; min-width: 0;">
+                                            <i class="icon-times mr-1"></i> Supprimer
+                                        </button>
+                                    </form>
+
+                                </div>
+                                {% endfor %}
+                            {% endif %}
+
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    setTimeout(function () {
+        document.querySelectorAll('.flash-message').forEach(function (el) {
+            el.style.transition = 'opacity 0.5s ease';
+            el.style.opacity = '0';
+            setTimeout(function () { el.remove(); }, 500);
+        });
+    }, 3000);
+
+    
+</script>
+
+{% endblock %}

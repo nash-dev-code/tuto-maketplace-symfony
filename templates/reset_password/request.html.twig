@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mot de passe oublié{% endblock %}
+{% block body %}
+
+<div class="page-content bg-light d-flex align-items-center justify-content-center" style="min-height: 100vh;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-5">
+
+                {% for flash_error in app.flashes('reset_password_error') %}
+                    <div class="alert alert-danger mb-2" role="alert">
+                        <i class="icon-exclamation-circle mr-2"></i>{{ flash_error }}
+                    </div>
+                {% endfor %}
+
+                <div class="form-box text-center" style="padding: 5rem 4rem;">
+
+                    <div class="icon-box-icon mb-2" style="font-size: 3.6rem; color: #c96;">
+                        <i class="icon-unlock"></i>
+                    </div>
+
+                    <h2 class="title title-sm mb-1">Mot de passe oublié ?</h2>
+
+                    <p class="mb-4" style="font-size: 1.3rem; color: #aaa; font-weight: 300; line-height: 1.86;">
+                        Saisissez votre adresse email et nous vous enverrons
+                        un lien pour réinitialiser votre mot de passe.
+                    </p>
+
+                    {{ form_start(requestForm, {'attr': {'novalidate': 'novalidate'}}) }}
+
+                        <div class="form-group mb-2">
+                            {{ form_label(requestForm.email, 'Adresse email', {'label_attr': {'class': 'sr-only'}}) }}
+                            {{ form_widget(requestForm.email, {
+                                'attr': {
+                                    'class': 'form-control',
+                                    'placeholder': 'Votre adresse email'
+                                }
+                            }) }}
+                            {{ form_errors(requestForm.email) }}
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block">
+                            Envoyer le lien de réinitialisation
+                        </button>
+
+                    {{ form_end(requestForm) }}
+
+                    <hr class="mt-4">
+
+                    <a href="{{ path('app_login') }}" class="btn-link d-inline-flex align-items-center" style="gap: 6px;">
+                        <i class="icon-long-arrow-left" style="font-size: 1.5rem;"></i>
+                        Retour à la connexion
+                    </a>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
